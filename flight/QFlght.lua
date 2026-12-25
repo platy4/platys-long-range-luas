@@ -72,8 +72,8 @@ local function gps(f)
     -- Disarmed: Betaflight appends '*', '!' or '?'; INAV sends "OK", "WAIT" or "!ERR".
     -- "!FS!" is sent armed or not: failsafe keeps the previous state.
     local arm = armed
-    if f ~= "!FS!" then
-      local c = type(f) == "string" and byte(f, -1)
+    local c = type(f) == "string" and byte(f, -1)
+    if c and f ~= "!FS!" then
       arm = c and c ~= 42 and c ~= 33 and c ~= 63 and f ~= "OK" and f ~= "WAIT" and f ~= "!ERR" or false
     end
     if arm and armed == false then            -- arming seen (never guessed mid-air)

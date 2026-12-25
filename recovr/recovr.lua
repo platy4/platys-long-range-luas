@@ -231,7 +231,7 @@ local function sample(t)
     -- sends "!FS!" armed or not, so failsafe keeps the previous state.
     local c = type(f) == "string" and byte(f, -1)
     local arm = armed
-    if f ~= "!FS!" then
+    if c and f ~= "!FS!" then
       arm = c and c ~= 42 and c ~= 33 and c ~= 63 and f ~= "OK" and f ~= "WAIT" and f ~= "!ERR" or false
     end
     if arm and armed == false then            -- arming seen (never guessed mid-air)
