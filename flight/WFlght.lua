@@ -33,6 +33,7 @@ local sLQ, sSPD, sALT, uALT, sAMP, sVLT, sDST, uDST = "--", "--", "--", "M", "--
 local sCAP, sFM, FM = "--", "--"
 local SPD, ALT, AMP, VLT, CAP
 local LA, LO, HLA, HLO, HA, COSH, CLA, CLO, armed
+local oldFix = true
 
 local function fid(n) local f = getFieldInfo(n) return f and f.id end
 
@@ -63,11 +64,16 @@ end
 
 -- GPS fix and home: the last 5+ sat fix before arming (FM sensor), else the first one
 local function gps(f)
+  if idG and oldFix then
+    local _, current = getSourceValue(idG)
+    oldFix = not current
+  end
   local g = idG and getValue(idG)
   if type(g) ~= "table" then return end
   local la, lo = g.lat, g.lon
   if not (la and lo) or (la == 0 and lo == 0) or la > 90 or la < -90 or lo > 180 or lo < -180 then return end
   LA, LO = la, lo
+  if oldFix then return end
   local s = idS and getValue(idS) or 0
   if idF then
     -- Disarmed: Betaflight appends '*', '!' or '?'; INAV sends "OK", "WAIT" or "!ERR".
@@ -100,6 +106,7 @@ local function sample(t, full)
   end
   local q = idQ and getValue(idQ) or 0
   if q <= 0 then                              -- link gone (sensors read 0): hold the last packet
+    oldFix = true
     if live then live, dirty = false, true end
     return
   end
@@ -107,7 +114,7 @@ local function sample(t, full)
     live, seen, dirty = true, true, true
     P, RL, HDG, VN, REL, SPD, ALT, AMP, VLT, CAP, LA, LO, FM = nil
     sSPD, sALT, uALT, sAMP, sVLT, sDST, uDST, sCAP, sFM = "--", "--", "M", "--", "--", "--", "", "--", "--"
-    if armed == false then HLA, HLO, CLA = nil end   -- lost while disarmed: new flight
+    if armed == false then HLA, HLO, CLA, CLO = nil end   -- lost while disarmed: new flight
   end                                         -- (lost while armed: same flight, home kept)
   tLive = t
   q = q - q % 1                               -- x - x % 1 = floor(x): exact, no C call

@@ -168,6 +168,7 @@ local HLA, HLO, HA, COSH                      -- home
 local CLA, CLO                                -- home candidate (while disarmed)
 local live, armed, dirty = false, nil, true   -- armed: nil until the FM sensor tells
 local tFix, tS, saved = 0, -1000, nil         -- saved: "hh:mm" while showing the SD file
+local oldFix = true
 local tSv, SLA, SLO = -100000, nil, nil       -- last save: time, position
 local ph, PAY, PLA, PLO, QLA, QLO, tEnc = 0, nil, nil, nil, nil, nil, -100000
 
@@ -205,13 +206,18 @@ local function sample(t)
     idS = idS or fid("Sats"); idF = idF or fid("FM"); idQ = idQ or fid("RQly")
   end
   if not idG then return end
+  if oldFix then
+    local _, current = getSourceValue(idG)
+    oldFix = not current
+  end
   local g = getValue(idG)
   if type(g) ~= "table" then                  -- link lost: freeze last packet
+    oldFix = true
     if live then live = false; dirty = true; save() end
     return
   end
   if not live then                            -- a quad is linked: show only what it sends
-    live, dirty, CLA, ph = true, true, nil, 0
+    live, dirty, CLA, CLO, ph = true, true, nil, nil, 0
     if saved or armed == false then           -- SD fix, or link lost while disarmed (new pack,
       HLA, HLO, HA, DALT = nil                -- new quad, radio off between flights): new
     end                                       -- flight. Lost while armed: same flight, home kept
@@ -223,7 +229,9 @@ local function sample(t)
   if not la or (la == 0 and lo == 0) or la > 90 or la < -90 or lo > 180 or lo < -180 then return end
   local a = idA and getValue(idA) or 0
   if la ~= LA or lo ~= LO then dirty = true end
-  LA, LO, tFix = la, lo, t
+  LA, LO = la, lo
+  if oldFix then return end
+  tFix = t
   if idF then
     local f = getValue(idF)
     -- Disarmed: Betaflight appends '*' (4.4: always; newer: ready to arm), '!' (arming
