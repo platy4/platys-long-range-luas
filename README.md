@@ -49,7 +49,7 @@ Everything you need for the recovery hike: distance and direction from take-off,
 
 Built to work when everything else has failed:
 - **Lives in the background.** Open it after the crash: it has been tracking all flight, as long as it's set as one of the model's telemetry screens.
-- **Survives a reboot.** The last fix is saved to the SD card. After the radio is switched off and on, it shows `SAVED` with the time of the save, until the next quad links.
+- **Survives a reboot.** The last fix is saved to the SD card. After the radio is switched off and on, it shows `SAVED` with the time of the save. When a quad links, the old position is cleared if you landed within 30 m of take-off. After a crash farther away, it stays until there is a new fix.
 - **Scans in sunlight.** High error correction QR code, with the raw coordinates right beside it.
 
 ## Install
